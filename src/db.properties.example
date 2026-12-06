@@ -1,0 +1,4 @@
+#db.url=jdbc:postgresql://localhost:5432/biblio_l3
+db.url=jdbc:mysql://localhost:3306/biblio_l3
+db.user=votre_utilisateur
+db.password=votre_mot_de_passe
