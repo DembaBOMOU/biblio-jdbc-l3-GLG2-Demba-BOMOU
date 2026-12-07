@@ -17,6 +17,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 public class LoanService {
 
@@ -41,7 +42,7 @@ public class LoanService {
 
     public Loan borrowBook(int studentId, int bookId) {
         try (Connection cnx = DatabaseConnection.getConnection()) {
-            cnx.setAutoCommit(false);           // début de la transaction
+            cnx.setAutoCommit(false);
             try {
                 Student student = studentDao.findById(studentId)
                         .orElseThrow(() -> new BusinessRuleException("Étudiant introuvable (id " + studentId + ")"));
@@ -56,10 +57,10 @@ public class LoanService {
                     throw new BusinessRuleException("Aucun exemplaire disponible pour « " + book.getTitle() + " »");
                 }
 
-                cnx.commit();                   // tout a réussi : on valide les deux opérations
+                cnx.commit();
                 return loan;
             } catch (Exception ex) {
-                cnx.rollback();                 // un problème : on annule les deux opérations
+                cnx.rollback();
                 throw ex;
             }
         } catch (SQLException ex) {
@@ -99,7 +100,13 @@ public class LoanService {
             throw new DaoException("Retour impossible", ex);
         }
     }
+    public List<Loan> findInProgress() {
+        return loanDao.findInProgress();
+    }
 
+    public List<Loan> findOverdue() {
+        return loanDao.findOverdue();
+    }
     // Règles à vérifier AVANT l'emprunt
     private void checkBorrowRules(Connection cnx, Student student, Book book) {
         if (book.getAvailableCopies() <= 0) {
@@ -113,7 +120,6 @@ public class LoanService {
         }
     }
 
-    // 100 FCFA par jour de retard, 0 si le livre est rendu à temps
     private int computePenalty(LocalDate dueDate, LocalDate returnDate) {
         long daysLate = ChronoUnit.DAYS.between(dueDate, returnDate);
         return daysLate > 0 ? (int) daysLate * PENALTY_PER_DAY : 0;

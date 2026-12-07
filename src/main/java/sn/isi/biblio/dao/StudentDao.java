@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface StudentDao extends GenericDao<Student, Integer> {
     Optional<Student> findByStudentNumber(String studentNumber);
     List<Student> findByName(String keyword);
+    Optional<Student> findByEmail(String email);
 }

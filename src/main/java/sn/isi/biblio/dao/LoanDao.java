@@ -9,15 +9,15 @@ import java.util.Optional;
 
 public interface LoanDao extends GenericDao<Loan, Integer> {
 
-    // Méthodes utilisées DANS une transaction : la Connection vient de l'extérieur
     Loan save(Connection cnx, Loan loan);
     Optional<Loan> findById(Connection cnx, int loanId);
     boolean markAsReturned(Connection cnx, int loanId, LocalDate returnDate, int penalty);
     int countInProgressByStudent(Connection cnx, int studentId);
     int countOverdueByStudent(Connection cnx, int studentId);
-
-    // Méthodes de lecture : elles ouvrent leur propre connexion
     List<Loan> findByStudent(int studentId);
     List<Loan> findInProgress();
     List<Loan> findOverdue();
+
+    int countInProgressByBook(int bookId);
+    int countByBook(int bookId);
 }

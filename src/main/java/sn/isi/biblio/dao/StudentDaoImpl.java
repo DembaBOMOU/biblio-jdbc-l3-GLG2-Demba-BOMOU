@@ -54,7 +54,22 @@ public class StudentDaoImpl implements StudentDao {
             throw new DaoException("Impossible de trouver l'étudiant " + id, e);
         }
     }
-
+    @Override
+    public Optional<Student> findByEmail(String email) {
+        String sql = SELECT_STUDENT + "WHERE email = ?";
+        try (Connection cnx = DatabaseConnection.getConnection();
+             PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Impossible de trouver l'étudiant d'email " + email, e);
+        }
+    }
     @Override
     public Optional<Student> findByStudentNumber(String studentNumber) {
         String sql = SELECT_STUDENT + "WHERE student_number = ?";

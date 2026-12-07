@@ -140,6 +140,54 @@ public class BookDaoImpl implements BookDao {
             throw new DaoException("Impossible de modifier le livre", e);
         }
     }
+    @Override
+    public Optional<Book> findByIsbn(String isbn) {
+        String sql = SELECT_BOOK + "WHERE b.isbn = ?";
+        try (Connection cnx = DatabaseConnection.getConnection();
+             PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setString(1, isbn);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return Optional.of(mapRow(rs));
+                }
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Impossible de rechercher le livre d'ISBN " + isbn, e);
+        }
+    }
+
+    @Override
+    public List<Book> findByCategory(int categoryId) {
+        List<Book> books = new ArrayList<>();
+        String sql = SELECT_BOOK + "WHERE b.category_id = ? ORDER BY b.title";
+        try (Connection cnx = DatabaseConnection.getConnection();
+             PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    books.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Impossible de lister les livres de la catégorie " + categoryId, e);
+        }
+        return books;
+    }
+    @Override
+    public int countByCategory(int categoryId) {
+        String sql = "SELECT COUNT(*) FROM book WHERE category_id = ?";
+        try (Connection cnx = DatabaseConnection.getConnection();
+             PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setInt(1, categoryId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Impossible de compter les livres de la catégorie " + categoryId, e);
+        }
+    }
 
     @Override
     public boolean deleteById(Integer id) {

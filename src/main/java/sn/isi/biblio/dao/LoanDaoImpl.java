@@ -169,7 +169,28 @@ public class LoanDaoImpl implements LoanDao {
         }
     }
 
+    @Override
+    public int countInProgressByBook(int bookId) {
+        return countForBook("SELECT COUNT(*) FROM loan WHERE book_id = ? AND return_date IS NULL", bookId);
+    }
 
+    @Override
+    public int countByBook(int bookId) {
+        return countForBook("SELECT COUNT(*) FROM loan WHERE book_id = ?", bookId);
+    }
+
+    private int countForBook(String sql, int bookId) {
+        try (Connection cnx = DatabaseConnection.getConnection();
+             PreparedStatement ps = cnx.prepareStatement(sql)) {
+            ps.setInt(1, bookId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new DaoException("Impossible de compter les emprunts du livre " + bookId, e);
+        }
+    }
     private List<Loan> findList(String sql, int... params) {
         List<Loan> loans = new ArrayList<>();
         try (Connection cnx = DatabaseConnection.getConnection();

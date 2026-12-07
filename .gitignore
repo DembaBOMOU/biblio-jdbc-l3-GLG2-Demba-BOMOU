@@ -4,6 +4,9 @@ out/
 !**/src/test/**/out/
 .kotlin
 
+### Maven ###
+target/
+
 ### Configuration locale (mot de passe) ###
 db.properties
 
